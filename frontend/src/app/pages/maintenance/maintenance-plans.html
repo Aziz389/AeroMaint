@@ -1,15 +1,15 @@
 <div class="page">
   <div class="page-header">
-    <h1>Preventive maintenance</h1>
+    <h1>{{ 'plans.title' | t }}</h1>
     @if (canManage() && editingId() === null) {
       <button mat-flat-button class="sign-button" (click)="startAdd()">
         <mat-icon>add</mat-icon>
-        Add plan
+        {{ 'plans.add' | t }}
       </button>
     }
   </div>
   <p class="intro">
-    When a plan is due, AeroMaint opens a ticket for it and sets the next date. Plans are checked every hour.
+    {{ 'plans.intro' | t }}
   </p>
 
   @if (error()) {
@@ -18,47 +18,47 @@
 
   @if (editingId() !== null) {
     <div class="panel form-card plan-form">
-      <h2>{{ editingId() ? 'Edit plan' : 'Add plan' }}</h2>
+      <h2>{{ (editingId() ? 'plans.edit' : 'plans.add') | t }}</h2>
       <form [formGroup]="form" (ngSubmit)="save()">
         <mat-form-field appearance="outline">
-          <mat-label>Equipment</mat-label>
+          <mat-label>{{ 'ticket.equipment' | t }}</mat-label>
           <mat-select formControlName="equipmentId">
             @for (e of equipment(); track e.id) {
               <mat-option [value]="e.id">{{ e.name }} ({{ e.zoneName }})</mat-option>
             }
           </mat-select>
           @if (form.controls.equipmentId.hasError('required')) {
-            <mat-error>Choose the equipment</mat-error>
+            <mat-error>{{ 'common.required' | t }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Task description</mat-label>
+          <mat-label>{{ 'plans.task' | t }}</mat-label>
           <input matInput formControlName="description" maxlength="255" />
           @if (form.controls.description.hasError('required')) {
-            <mat-error>Description is required</mat-error>
+            <mat-error>{{ 'common.required' | t }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Repeat every (days)</mat-label>
+          <mat-label>{{ 'plans.everyDays' | t }}</mat-label>
           <input matInput type="number" min="1" max="3650" formControlName="intervalDays" />
           @if (form.controls.intervalDays.invalid) {
-            <mat-error>Between 1 and 3650 days</mat-error>
+            <mat-error>{{ 'plans.range' | t }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Next due date</mat-label>
+          <mat-label>{{ 'plans.next' | t }}</mat-label>
           <input matInput type="date" formControlName="nextDue" />
           @if (form.controls.nextDue.hasError('required')) {
-            <mat-error>Next due date is required</mat-error>
+            <mat-error>{{ 'common.required' | t }}</mat-error>
           }
         </mat-form-field>
 
         <div class="actions">
-          <button mat-flat-button class="sign-button" type="submit">Save plan</button>
-          <button mat-button type="button" (click)="cancel()">Cancel</button>
+          <button mat-flat-button class="sign-button" type="submit">{{ 'plans.save' | t }}</button>
+          <button mat-button type="button" (click)="cancel()">{{ 'common.cancel' | t }}</button>
         </div>
       </form>
     </div>
@@ -67,34 +67,34 @@
   <div class="table-panel">
     <table mat-table [dataSource]="plans()">
       <ng-container matColumnDef="equipment">
-        <th mat-header-cell *matHeaderCellDef>Equipment and task</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'plans.equipmentTask' | t }}</th>
         <td mat-cell *matCellDef="let p" class="lead">
           <div class="strong">{{ p.equipmentName }}</div>
           <div class="sub">{{ p.description }}</div>
         </td>
       </ng-container>
       <ng-container matColumnDef="interval">
-        <th mat-header-cell *matHeaderCellDef>Repeats every</th>
-        <td mat-cell *matCellDef="let p" data-label="Repeats every">{{ p.intervalDays }} days</td>
+        <th mat-header-cell *matHeaderCellDef>{{ 'plans.every' | t }}</th>
+        <td mat-cell *matCellDef="let p" [attr.data-label]="'plans.every' | t">{{ 'common.days' | t: { n: p.intervalDays } }}</td>
       </ng-container>
       <ng-container matColumnDef="nextDue">
-        <th mat-header-cell *matHeaderCellDef>Next due</th>
-        <td mat-cell *matCellDef="let p" data-label="Next due">
+        <th mat-header-cell *matHeaderCellDef>{{ 'plans.next' | t }}</th>
+        <td mat-cell *matCellDef="let p" [attr.data-label]="'plans.next' | t">
           <span>
-            {{ p.nextDue | date: 'd MMM yyyy' }}
+            {{ p.nextDue | day: 'd MMM yyyy' }}
             @if (isDue(p)) {
-              <span class="due-tag">Due</span>
+              <span class="due-tag">{{ 'common.due' | t }}</span>
             }
           </span>
         </td>
       </ng-container>
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let p">
-          <button mat-icon-button (click)="startEdit(p)" aria-label="Edit plan" title="Edit">
+        <td mat-cell *matCellDef="let p" class="row-actions">
+          <button mat-icon-button (click)="startEdit(p)" [attr.aria-label]="'plans.edit' | t" [title]="'common.edit' | t">
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button (click)="delete(p)" aria-label="Delete plan" title="Delete">
+          <button mat-icon-button (click)="delete(p)" [attr.aria-label]="'plans.delete' | t" [title]="'common.delete' | t">
             <mat-icon>delete</mat-icon>
           </button>
         </td>
@@ -103,7 +103,7 @@
       <tr mat-header-row *matHeaderRowDef="columns()"></tr>
       <tr mat-row *matRowDef="let row; columns: columns()"></tr>
       <tr *matNoDataRow>
-        <td class="empty" [attr.colspan]="columns().length">No maintenance plans yet.</td>
+        <td class="empty" [attr.colspan]="columns().length">{{ 'plans.empty' | t }}</td>
       </tr>
     </table>
   </div>

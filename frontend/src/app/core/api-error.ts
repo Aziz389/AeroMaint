@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { translate } from './i18n';
 
 /**
  * Turns an HTTP error into a message for the user.
@@ -7,7 +8,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export function errorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) {
-      return 'Cannot reach the server. Is the backend running?';
+      return translate('error.offline');
     }
     const body = error.error;
     if (body?.fieldErrors) {
@@ -20,5 +21,5 @@ export function errorMessage(error: unknown): string {
       return body.message;
     }
   }
-  return 'Unexpected error';
+  return translate('error.unexpected');
 }

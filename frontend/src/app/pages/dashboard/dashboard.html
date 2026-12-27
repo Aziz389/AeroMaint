@@ -1,8 +1,8 @@
 <div class="page">
   <div class="page-header">
     <div>
-      <h1>Dashboard</h1>
-      <p>{{ now | date: 'EEEE d MMMM yyyy' }}</p>
+      <h1>{{ 'nav.dashboard' | t }}</h1>
+      <p>{{ now | day: 'EEEE d MMMM yyyy' }}</p>
     </div>
   </div>
 
@@ -13,22 +13,22 @@
   @if (data(); as d) {
     <dl class="numbers">
       <div [class.alert]="criticalCount() > 0">
-        <dt>Critical, not fixed</dt>
+        <dt>{{ 'dash.critical' | t }}</dt>
         <dd>{{ criticalCount() }}</dd>
       </div>
       <div>
-        <dt>Waiting for a technician</dt>
+        <dt>{{ 'dash.waiting' | t }}</dt>
         <dd>{{ unassignedCount() }}</dd>
       </div>
       <div>
-        <dt>Open tickets</dt>
+        <dt>{{ 'dash.open' | t }}</dt>
         <dd>{{ d.openTickets }}</dd>
       </div>
       <div>
-        <dt>Average time to resolve</dt>
+        <dt>{{ 'dash.average' | t }}</dt>
         <dd>
           @if (d.averageResolutionHours !== null) {
-            {{ d.averageResolutionHours }}<small> h</small>
+            {{ d.averageResolutionHours.toLocaleString(language()) }}<small> h</small>
           } @else {
             –
           }
@@ -36,8 +36,8 @@
       </div>
     </dl>
 
-    <h2>Tickets by status</h2>
-    <nav class="flow" aria-label="Tickets by status">
+    <h2>{{ 'dash.byStatus' | t }}</h2>
+    <nav class="flow" [attr.aria-label]="'dash.byStatus' | t">
       @for (step of flow(); track step.status) {
         <a routerLink="/tickets" [queryParams]="{ status: step.status }" [class.zero]="step.count === 0">
           <span class="count">{{ step.count }}</span>
@@ -48,7 +48,7 @@
 
     <div class="columns">
       <section>
-        <h2>Most urgent</h2>
+        <h2>{{ 'dash.urgent' | t }}</h2>
         <ul class="panel list">
           @for (t of urgentTickets(); track t.id) {
             <li>
@@ -56,19 +56,19 @@
                 <span class="priority priority-{{ t.priority }}">{{ t.priority | label }}</span>
                 <span class="main">
                   <span class="title">{{ t.title }}</span>
-                  <span class="muted">{{ t.assignee?.fullName ?? 'Not assigned' }}, {{ t.zoneName }}</span>
+                  <span class="muted">{{ t.assignee?.fullName ?? ('common.notAssigned' | t) }}, {{ t.zoneName }}</span>
                 </span>
-                <span class="when" title="Time since it was reported">{{ t.createdAt | age }}</span>
+                <span class="when" [title]="'dash.age' | t">{{ t.createdAt | age }}</span>
               </a>
             </li>
           } @empty {
-            <li class="empty">Nothing is waiting. Every ticket is resolved or closed.</li>
+            <li class="empty">{{ 'dash.urgentEmpty' | t }}</li>
           }
         </ul>
       </section>
 
       <section>
-        <h2>Next maintenance</h2>
+        <h2>{{ 'dash.next' | t }}</h2>
         <ul class="panel list">
           @for (p of plans(); track p.id) {
             <li>
@@ -79,15 +79,15 @@
                 </span>
                 <span class="when">
                   @if (p.nextDue <= today) {
-                    <span class="due-tag">Due</span>
+                    <span class="due-tag">{{ 'common.due' | t }}</span>
                   } @else {
-                    {{ p.nextDue | date: 'd MMM' }}
+                    {{ p.nextDue | day: 'd MMM' }}
                   }
                 </span>
               </a>
             </li>
           } @empty {
-            <li class="empty">No maintenance plans yet.</li>
+            <li class="empty">{{ 'plans.empty' | t }}</li>
           }
         </ul>
       </section>
@@ -95,15 +95,15 @@
 
     <div class="columns even">
       <section>
-        <h2>Equipment with the most faults</h2>
+        <h2>{{ 'dash.faults' | t }}</h2>
         <div class="panel chart-box">
-          <canvas #equipmentChart role="img" aria-label="Fault tickets per equipment, top 5, preventive maintenance excluded"></canvas>
+          <canvas #equipmentChart role="img" [attr.aria-label]="'dash.faults' | t"></canvas>
         </div>
       </section>
       <section>
-        <h2>Active tickets per technician</h2>
+        <h2>{{ 'dash.workload' | t }}</h2>
         <div class="panel chart-box">
-          <canvas #workloadChart role="img" aria-label="Assigned or in-progress tickets per technician"></canvas>
+          <canvas #workloadChart role="img" [attr.aria-label]="'dash.workload' | t"></canvas>
         </div>
       </section>
     </div>

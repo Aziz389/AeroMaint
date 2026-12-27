@@ -67,10 +67,10 @@ public class UserService {
     @Transactional
     public UserResponse create(CreateUserRequest request) {
         if (userRepository.existsByUsername(request.username())) {
-            throw new BusinessRuleException("Username already exists");
+            throw new BusinessRuleException("user.usernameExists");
         }
         if (userRepository.existsByEmail(request.email())) {
-            throw new BusinessRuleException("Email already exists");
+            throw new BusinessRuleException("user.emailExists");
         }
 
         User user = new User();
@@ -80,16 +80,22 @@ public class UserService {
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setRole(request.role());
         userRepository.save(user);
-        auditService.log("USER_CREATED", "USER", user.getId(), user.getUsername() + " as " + user.getRole());
+        auditService.log("USER_CREATED", "USER", user.getId(), user.getUsername() + " (" + user.getRole() + ")");
         return UserResponse.from(user);
     }
 
     @Transactional
-    public UserResponse update(Long id, UpdateUserRequest request) {
+    public UserResponse update(Long id, UpdateUserRequest request, String currentUsername) {
         User user = findUser(id);
 
+        // Otherwise the only admin could lock everybody out of user management by mistake.
+        boolean losesAccess = !request.active() || request.role() != Role.ADMIN;
+        if (user.getUsername().equals(currentUsername) && losesAccess) {
+            throw new BusinessRuleException("user.ownAccount");
+        }
+
         if (!user.getEmail().equals(request.email()) && userRepository.existsByEmail(request.email())) {
-            throw new BusinessRuleException("Email already exists");
+            throw new BusinessRuleException("user.emailExists");
         }
 
         user.setFullName(request.fullName());
@@ -100,17 +106,17 @@ public class UserService {
             user.setPasswordHash(passwordEncoder.encode(request.password()));
         }
         auditService.log("USER_UPDATED", "USER", user.getId(),
-                user.getUsername() + ": role=" + user.getRole() + ", active=" + user.isActive());
+                user.getUsername() + " (" + user.getRole() + ")" + (user.isActive() ? "" : " ✕"));
         return UserResponse.from(user); // saved automatically at the end of the transaction
     }
 
     private User findUser(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("user.notFound"));
     }
 
     private User findUser(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("user.notFound"));
     }
 }

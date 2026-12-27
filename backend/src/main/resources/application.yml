@@ -7,6 +7,14 @@ spring:
   config:
     import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
 
+  # Error messages: messages.properties (English) and messages_fr.properties (French).
+  # The language comes from the Accept-Language header; English when the header is missing.
+  messages:
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  web:
+    locale: en
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}

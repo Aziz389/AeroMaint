@@ -30,6 +30,18 @@ export const routes: Routes = [
         data: { roles: ['SUPERVISOR', 'ADMIN'] },
       },
       {
+        path: 'users',
+        loadComponent: () => import('./pages/users/users').then((m) => m.Users),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'zones',
+        loadComponent: () => import('./pages/zones/zones').then((m) => m.Zones),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
         path: 'audit-log',
         loadComponent: () => import('./pages/audit/audit-log').then((m) => m.AuditLog),
         canActivate: [roleGuard],

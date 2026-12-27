@@ -40,6 +40,8 @@ runway 15/33, baggage handling, apron, technical block. All equipment, staff and
 | **Equipment register** | Equipment per zone with its full fault and maintenance history |
 | **Preventive maintenance** | Plans ("every 14 days"); a scheduled job creates a ticket when a plan is due |
 | **Dashboard** | Open tickets, average resolution time, most failure-prone equipment, workload per technician |
+| **Users and zones** | Admin screens to add and edit accounts, change roles, deactivate access, and manage airport zones |
+| **French and English** | French by default, with an FR / EN switch; screens, dates and server messages follow the choice |
 | **Audit log** | Who did what and when: logins, ticket changes, assignments, plan and equipment changes, scheduler actions |
 
 ### Roles
@@ -111,7 +113,8 @@ flowchart LR
 5. The service applies the business rules (status transitions, "is this ticket yours?") and writes an audit entry
    in the same transaction.
 6. `GlobalExceptionHandler` turns any error into one JSON format:
-   `{ "status": 409, "message": "Invalid status transition: OPEN -> IN_PROGRESS", ... }`.
+   `{ "status": 409, "message": "A ticket cannot go from \"Open\" to \"In progress\"", ... }`.
+   The message is in French or English, depending on the request's `Accept-Language` header.
 
 **Backend layers**
 
@@ -211,7 +214,7 @@ All secrets come from environment variables (or the `.env` file). Nothing secret
 
 ## Demo accounts
 
-Seeded by the Flyway migration `V2__seed_data.sql`. They all share the password set in `DEMO_PASSWORD`.
+Seeded by the Flyway migration `V2__seed_data.sql`. The demo equipment and tickets are in French (`V3`). They all share the password set in `DEMO_PASSWORD`.
 
 | Username | Name | Role |
 |---|---|---|
@@ -351,7 +354,7 @@ erDiagram
 ```
 
 - The schema is created by **Flyway** migrations in `backend/src/main/resources/db/migration`
-  (`V1__create_schema.sql`, `V2__seed_data.sql`); Hibernate only validates it (`ddl-auto: validate`).
+  (`V1__create_schema.sql`, `V2__seed_data.sql`, `V3__french_demo_data.sql`); Hibernate only validates it (`ddl-auto: validate`).
 - `reporter_id` is NULL for tickets created by the maintenance scheduler; `audit_log.user_id` is NULL for system actions.
 - Enums are stored as `VARCHAR` so the same SQL runs on MySQL and MariaDB.
 
@@ -410,13 +413,14 @@ AeroMaint/
 │   │   └── service/             business logic, scheduler, audit, dashboard
 │   ├── src/main/resources/
 │   │   ├── application.yml
+│   │   ├── messages*.properties API messages in English and French
 │   │   └── db/migration/        Flyway SQL migrations
 │   └── Dockerfile
 ├── frontend/                    Angular app
 │   ├── src/app/
-│   │   ├── core/                models, services, auth interceptor and guards
+│   │   ├── core/                models, services, auth, texts in French and English
 │   │   ├── layout/              sidebar / phone navigation
-│   │   └── pages/               login, dashboard, tickets, equipment, maintenance, audit
+│   │   └── pages/               login, dashboard, tickets, equipment, maintenance, zones, users, audit
 │   ├── nginx.conf
 │   └── Dockerfile
 ├── docker/
@@ -441,25 +445,28 @@ http://localhost:8088 and Grafana on http://localhost:3000 in a second tab.
 > assigned and fixed fast, and preventive checks must never be forgotten. Today that is often phone calls
 > and paper. AeroMaint puts the whole cycle in one tool."
 
+The app opens in French; use **FR / EN** at the top of the login page to present in English.
+
 **2. Supervisor view (1 min 30)**: log in as `sup.ben`
 - **Dashboard**: critical faults first, the most urgent tickets, upcoming maintenance, the most failure-prone equipment (sorting
   conveyor HBS-1 with 3 faults), and the workload of each technician.
-- **Tickets**: filter on *CRITICAL*. Open *"Three runway 15/33 edge lights out"* and assign it to
-  **Nour Jebali**. Point out that it moved to *ASSIGNED*.
+- **Tickets**: filter on *Critique* (Critical). Open *"Trois feux de bord de piste 15/33 éteints"* and assign it to
+  **Nour Jebali**. Point out that it moved to *Affecté* (Assigned).
 - **Maintenance**: show the plans. "Every hour the system checks these; when one is due it creates a ticket
-  by itself." Show the *Preventive maintenance: …* tickets the scheduler created.
+  by itself." Show the *Maintenance préventive : …* tickets the scheduler created.
 
 **3. Technician view (1 min)**: log out, log in as `tech.nour`
-- Only her tickets are visible, and there is no dashboard or *Report a fault* button.
-- Open the runway ticket → **Start work** → add a comment → **Mark resolved**.
+- Only her tickets are visible, and there is no dashboard or *Signaler une panne* (Report a fault) button.
+- Open the runway ticket → **Commencer** (Start work) → add a comment → **Marquer comme résolu** (Mark resolved).
 - "She cannot close it herself: a supervisor checks the work first."
 
 **4. Back to the supervisor (30 s)**: log in as `sup.ben`
-- Open the ticket → **Close ticket**. The dashboard numbers update.
+- Open the ticket → **Clôturer** (Close ticket). The dashboard numbers update.
 - **Equipment → HBS-1**: the full fault and maintenance history of one machine.
 
 **5. Traceability and security (30 s)**: log in as `admin`
-- **Audit log**: every step just done, with who and when, including the scheduler.
+- **Utilisateurs** (Users): accounts and roles; a deactivated account is blocked at once.
+- **Journal** (Audit log): every step just done, with who and when, including the scheduler.
 - "Every endpoint checks the role on the server; hiding buttons in the browser is only for convenience."
 
 **6. Operations (1 min)**

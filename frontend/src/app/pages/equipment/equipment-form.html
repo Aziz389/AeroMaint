@@ -1,42 +1,42 @@
 <div class="page">
-  <a class="back-link" routerLink="/equipment"><mat-icon>arrow_back</mat-icon>Equipment</a>
+  <a class="back-link" routerLink="/equipment"><mat-icon>arrow_back</mat-icon>{{ 'nav.equipment' | t }}</a>
 
   <div class="page-header">
-    <h1>{{ isEdit() ? 'Edit equipment' : 'New equipment' }}</h1>
+    <h1>{{ (isEdit() ? 'equipment.edit' : 'equipment.add') | t }}</h1>
   </div>
 
   <div class="panel form-card">
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-form-field appearance="outline">
-        <mat-label>Name</mat-label>
+        <mat-label>{{ 'equipment.name' | t }}</mat-label>
         <input matInput formControlName="name" maxlength="100" />
         @if (form.controls.name.hasError('required')) {
-          <mat-error>Name is required</mat-error>
+          <mat-error>{{ 'common.required' | t }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Type</mat-label>
-        <input matInput formControlName="type" maxlength="50" placeholder="e.g. BAGGAGE_CONVEYOR" />
+        <mat-label>{{ 'equipment.type' | t }}</mat-label>
+        <input matInput formControlName="type" maxlength="50" [placeholder]="'equipment.typeExample' | t" />
         @if (form.controls.type.hasError('required')) {
-          <mat-error>Type is required</mat-error>
+          <mat-error>{{ 'common.required' | t }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Zone</mat-label>
+        <mat-label>{{ 'ticket.zone' | t }}</mat-label>
         <mat-select formControlName="zoneId">
           @for (z of zones(); track z.id) {
             <mat-option [value]="z.id">{{ z.name }}</mat-option>
           }
         </mat-select>
         @if (form.controls.zoneId.hasError('required')) {
-          <mat-error>Zone is required</mat-error>
+          <mat-error>{{ 'common.required' | t }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Status</mat-label>
+        <mat-label>{{ 'ticket.status' | t }}</mat-label>
         <mat-select formControlName="status">
           @for (s of statuses; track s) {
             <mat-option [value]="s">{{ s | label }}</mat-option>
@@ -45,10 +45,10 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Installation date</mat-label>
+        <mat-label>{{ 'equipment.installedOn' | t }}</mat-label>
         <input matInput type="date" formControlName="installedAt" [max]="today" />
         @if (form.controls.installedAt.hasError('required')) {
-          <mat-error>Installation date is required</mat-error>
+          <mat-error>{{ 'common.required' | t }}</mat-error>
         }
       </mat-form-field>
 
@@ -58,10 +58,10 @@
 
       <div class="actions">
         <button mat-flat-button class="sign-button" type="submit" [disabled]="saving()">
-          {{ isEdit() ? 'Save changes' : 'Add equipment' }}
+          {{ (isEdit() ? 'common.save' : 'equipment.add') | t }}
         </button>
         @if (isEdit()) {
-          <button mat-button type="button" (click)="delete()">Delete</button>
+          <button mat-button type="button" (click)="delete()">{{ 'common.delete' | t }}</button>
         }
       </div>
     </form>

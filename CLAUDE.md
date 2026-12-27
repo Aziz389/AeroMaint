@@ -20,6 +20,13 @@ terminal and a single runway 15/33 (operated by OACA). Seed data is fictional bu
 Local dev environment: JDK 21 compiling with `java.version=17`; database is MariaDB from XAMPP
 (MySQL-compatible). Write portable SQL that runs on both MariaDB and MySQL 8 (Docker uses MySQL 8).
 
+## Languages
+The interface is in French (default) and English, with an FR/EN switch. No library:
+- Frontend: every text is in `frontend/src/app/core/texts.ts` (both languages side by side) and used as `{{ 'key' | t }}`;
+  dates use the `day` pipe and backend codes the `label` pipe. Never write visible text directly in a template.
+- Backend: exceptions carry a message key; texts are in `messages.properties` (English) and `messages_fr.properties`.
+- Text stored in the database (demo data, scheduler tickets) is in French. Code, API and comments stay in English.
+
 ## Roles
 - TECHNICIAN: sees assigned tickets, updates status, adds comments
 - SUPERVISOR: creates and assigns tickets, manages maintenance plans, sees team workload

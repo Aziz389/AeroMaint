@@ -269,8 +269,17 @@ table.mat-mdc-table {
   }
 
   // Short values stay on one line
-  td:is([data-label='Reported'], [data-label='Resolved'], [data-label='Installed'], [data-label='Technician'], [data-label='When']) {
+  td.nowrap,
+  td.row-actions {
     white-space: nowrap;
+  }
+
+  td.row-actions {
+    text-align: right;
+  }
+
+  td.wrap-anywhere {
+    overflow-wrap: anywhere;
   }
 
   tr:last-child td {
@@ -341,6 +350,14 @@ tr.clickable-row {
         flex: none;
         color: var(--muted);
         text-align: left;
+      }
+
+      &.row-actions {
+        justify-content: flex-end;
+
+        &::before {
+          content: none;
+        }
       }
 
       &.lead {

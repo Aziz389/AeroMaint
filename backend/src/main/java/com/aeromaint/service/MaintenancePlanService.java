@@ -67,11 +67,11 @@ public class MaintenancePlanService {
     }
 
     private String describe(MaintenancePlan plan) {
-        return plan.getEquipment().getName() + ": every " + plan.getIntervalDays() + " days, next " + plan.getNextDue();
+        return plan.getEquipment().getName() + " (" + plan.getIntervalDays() + " j) → " + plan.getNextDue();
     }
 
     private MaintenancePlan findPlan(Long id) {
         return planRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Maintenance plan " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("plan.notFound", id));
     }
 }

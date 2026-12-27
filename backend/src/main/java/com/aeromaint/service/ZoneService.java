@@ -37,7 +37,7 @@ public class ZoneService {
     @Transactional
     public ZoneResponse create(ZoneRequest request) {
         if (zoneRepository.existsByName(request.name())) {
-            throw new BusinessRuleException("A zone with this name already exists");
+            throw new BusinessRuleException("zone.exists");
         }
         Zone zone = new Zone();
         zone.setName(request.name());
@@ -51,7 +51,7 @@ public class ZoneService {
     public ZoneResponse update(Long id, ZoneRequest request) {
         Zone zone = findZone(id);
         if (!zone.getName().equals(request.name()) && zoneRepository.existsByName(request.name())) {
-            throw new BusinessRuleException("A zone with this name already exists");
+            throw new BusinessRuleException("zone.exists");
         }
         zone.setName(request.name());
         zone.setDescription(request.description());
@@ -63,7 +63,7 @@ public class ZoneService {
     public void delete(Long id) {
         Zone zone = findZone(id);
         if (equipmentRepository.existsByZoneId(id)) {
-            throw new BusinessRuleException("Cannot delete a zone that still contains equipment");
+            throw new BusinessRuleException("zone.notEmpty");
         }
         zoneRepository.delete(zone);
         auditService.log("ZONE_DELETED", "ZONE", id, zone.getName());
@@ -71,6 +71,6 @@ public class ZoneService {
 
     Zone findZone(Long id) {
         return zoneRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Zone " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("zone.notFound", id));
     }
 }

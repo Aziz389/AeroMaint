@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,7 +10,9 @@ import { MatTableModule } from '@angular/material/table';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { todayIso } from '../../core/dates';
+import { DayPipe, TranslatePipe } from '../../core/display.pipes';
 import { EquipmentService } from '../../core/equipment.service';
+import { translate } from '../../core/i18n';
 import { MaintenancePlanService } from '../../core/maintenance-plan.service';
 import { Equipment, MaintenancePlan, MaintenancePlanRequest } from '../../core/models';
 
@@ -22,7 +23,7 @@ import { Equipment, MaintenancePlan, MaintenancePlanRequest } from '../../core/m
 @Component({
   selector: 'app-maintenance-plans',
   imports: [
-    DatePipe, ReactiveFormsModule,
+    DayPipe, TranslatePipe, ReactiveFormsModule,
     MatTableModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
   ],
   templateUrl: './maintenance-plans.html',
@@ -104,7 +105,7 @@ export class MaintenancePlans {
     const call = id ? this.planService.update(id, request) : this.planService.create(request);
     call.subscribe({
       next: () => {
-        this.snackBar.open(id ? 'Plan updated' : 'Plan added', 'OK', { duration: 3000 });
+        this.snackBar.open(translate(id ? 'plans.updated' : 'plans.added'), 'OK', { duration: 3000 });
         this.editingId.set(null);
         this.load();
       },
@@ -113,10 +114,10 @@ export class MaintenancePlans {
   }
 
   delete(plan: MaintenancePlan): void {
-    if (!confirm(`Delete the plan "${plan.description}"?`)) return;
+    if (!confirm(translate('plans.confirmDelete', { name: plan.description }))) return;
     this.planService.delete(plan.id).subscribe({
       next: () => {
-        this.snackBar.open('Plan deleted', 'OK', { duration: 3000 });
+        this.snackBar.open(translate('plans.deleted'), 'OK', { duration: 3000 });
         this.load();
       },
       error: (err) => this.snackBar.open(errorMessage(err), 'OK', { duration: 5000 }),

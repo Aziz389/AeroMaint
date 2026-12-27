@@ -1,8 +1,13 @@
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { authInterceptor } from './core/auth.interceptor';
 import { routes } from './app.routes';
+
+// French month and day names for the date pipe (English is built in).
+registerLocaleData(localeFr);
 
 export const appConfig: ApplicationConfig = {
   providers: [

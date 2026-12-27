@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -10,7 +9,7 @@ import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { LabelPipe } from '../../core/display.pipes';
+import { DayPipe, LabelPipe, TranslatePipe } from '../../core/display.pipes';
 import { EquipmentService } from '../../core/equipment.service';
 import {
   Equipment,
@@ -33,8 +32,8 @@ import { UserService } from '../../core/user.service';
 @Component({
   selector: 'app-ticket-list',
   imports: [
-    DatePipe, RouterLink, ReactiveFormsModule,
-    MatTableModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule, LabelPipe,
+    RouterLink, ReactiveFormsModule,
+    MatTableModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule, LabelPipe, DayPipe, TranslatePipe,
   ],
   templateUrl: './ticket-list.html',
 })

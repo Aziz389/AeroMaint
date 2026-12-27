@@ -1,15 +1,14 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { errorMessage } from '../../core/api-error';
 import { DashboardService } from '../../core/dashboard.service';
-import { LabelPipe } from '../../core/display.pipes';
+import { DayPipe, LabelPipe, TranslatePipe } from '../../core/display.pipes';
 import { AuditLogEntry } from '../../core/models';
 
 /** Read-only list of the 200 latest important actions. ADMIN only. */
 @Component({
   selector: 'app-audit-log',
-  imports: [DatePipe, MatTableModule, LabelPipe],
+  imports: [MatTableModule, LabelPipe, DayPipe, TranslatePipe],
   templateUrl: './audit-log.html',
 })
 export class AuditLog {

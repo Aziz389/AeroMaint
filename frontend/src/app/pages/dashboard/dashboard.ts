@@ -1,13 +1,12 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
 import { forkJoin } from 'rxjs';
 import { errorMessage } from '../../core/api-error';
 import { DashboardService } from '../../core/dashboard.service';
 import { todayIso } from '../../core/dates';
-import { AgePipe, LabelPipe } from '../../core/display.pipes';
+import { AgePipe, DayPipe, LabelPipe, TranslatePipe } from '../../core/display.pipes';
+import { language, translate } from '../../core/i18n';
 import { MaintenancePlanService } from '../../core/maintenance-plan.service';
 import {
   Dashboard as DashboardData,
@@ -27,7 +26,7 @@ Chart.register(...registerables);
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [DatePipe, RouterLink, MatIconModule, LabelPipe, AgePipe],
+  imports: [RouterLink, LabelPipe, AgePipe, DayPipe, TranslatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -38,6 +37,7 @@ export class Dashboard implements OnDestroy {
   readonly error = signal<string | null>(null);
   readonly today = todayIso();
   readonly now = new Date();
+  protected readonly language = language; // decimals: 9,9 in French, 9.9 in English
 
   /** Tickets still being worked on (same definition as the backend's "open tickets"). */
   private readonly activeTickets = computed(() =>
@@ -83,7 +83,7 @@ export class Dashboard implements OnDestroy {
       error: (err) => this.error.set(errorMessage(err)),
     });
 
-    // Runs again when data or the canvases change: draws the charts once everything is on the page.
+    // Runs again when data, the canvases or the language change: draws the charts once everything is on the page.
     effect(() => {
       const d = this.data();
       const equipment = this.equipmentCanvas();
@@ -96,13 +96,13 @@ export class Dashboard implements OnDestroy {
           equipment.nativeElement,
           d.mostFailingEquipment.map((e) => e.equipmentName),
           d.mostFailingEquipment.map((e) => e.faultCount),
-          'Faults',
+          translate('dash.faultsUnit'),
         ),
         this.barChart(
           workload.nativeElement,
           d.technicianWorkload.map((t) => t.fullName),
           d.technicianWorkload.map((t) => t.activeTickets),
-          'Active tickets',
+          translate('dash.workloadUnit'),
         ),
       );
     });

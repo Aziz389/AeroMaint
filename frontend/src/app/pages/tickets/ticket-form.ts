@@ -8,7 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
-import { LabelPipe } from '../../core/display.pipes';
+import { LabelPipe, TranslatePipe } from '../../core/display.pipes';
+import { translate } from '../../core/i18n';
 import { EquipmentService } from '../../core/equipment.service';
 import { Equipment, TICKET_PRIORITIES, TicketPriority, TicketRequest } from '../../core/models';
 import { TicketService } from '../../core/ticket.service';
@@ -18,7 +19,7 @@ import { TicketService } from '../../core/ticket.service';
   selector: 'app-ticket-form',
   imports: [
     ReactiveFormsModule, RouterLink,
-    LabelPipe, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
+    LabelPipe, TranslatePipe, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
   ],
   templateUrl: './ticket-form.html',
 })
@@ -82,7 +83,7 @@ export class TicketForm implements OnInit {
 
     call.subscribe({
       next: (ticket) => {
-        this.snackBar.open(id ? 'Ticket updated' : `Ticket #${ticket.id} created`, 'OK', { duration: 4000 });
+        this.snackBar.open(translate(id ? 'ticketForm.updated' : 'ticketForm.created', { id: ticket.id }), 'OK', { duration: 4000 });
         this.router.navigate(['/tickets', ticket.id]);
       },
       error: (err) => {

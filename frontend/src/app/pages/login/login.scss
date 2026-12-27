@@ -80,9 +80,17 @@
 
 // ---------- Form ----------
 .entry {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 32px 24px;
+}
+
+.language {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  color: var(--muted);
 }
 
 form {
@@ -141,5 +149,10 @@ form {
 
   .entry {
     place-items: start center;
+  }
+
+  .language {
+    top: 16px;
+    right: 16px;
   }
 }

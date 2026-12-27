@@ -1,0 +1,110 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'nav.users' | t }}</h1>
+    @if (editingId() === null) {
+      <button mat-flat-button class="sign-button" (click)="startAdd()">
+        <mat-icon>add</mat-icon>
+        {{ 'users.add' | t }}
+      </button>
+    }
+  </div>
+  <p class="intro">{{ 'users.intro' | t }}</p>
+
+  @if (error()) {
+    <p class="error-text" role="alert">{{ error() }}</p>
+  }
+
+  @if (editingId() !== null) {
+    <div class="panel form-card plan-form">
+      <h2>{{ (editingId() ? 'users.edit' : 'users.add') | t }}</h2>
+      <form [formGroup]="form" (ngSubmit)="save()" autocomplete="off">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'login.username' | t }}</mat-label>
+          <input matInput formControlName="username" maxlength="50" autocapitalize="none" autocomplete="off" />
+          @if (form.controls.username.hasError('required')) {
+            <mat-error>{{ 'common.required' | t }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.name' | t }}</mat-label>
+          <input matInput formControlName="fullName" maxlength="100" autocomplete="off" />
+          @if (form.controls.fullName.hasError('required')) {
+            <mat-error>{{ 'common.required' | t }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.email' | t }}</mat-label>
+          <input matInput type="email" formControlName="email" maxlength="150" autocomplete="off" />
+          @if (form.controls.email.invalid) {
+            <mat-error>{{ 'users.emailInvalid' | t }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.role' | t }}</mat-label>
+          <mat-select formControlName="role">
+            @for (r of roles; track r) {
+              <mat-option [value]="r">{{ r | label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ (editingId() ? 'users.newPassword' : 'login.password') | t }}</mat-label>
+          <input matInput type="password" formControlName="password" maxlength="72" autocomplete="new-password" />
+          @if (form.controls.password.invalid) {
+            <mat-error>{{ 'users.passwordRule' | t }}</mat-error>
+          }
+        </mat-form-field>
+
+        @if (editingId()) {
+          <mat-checkbox formControlName="active">{{ 'users.activeLabel' | t }}</mat-checkbox>
+        }
+
+        <div class="actions">
+          <button mat-flat-button class="sign-button" type="submit">{{ 'users.save' | t }}</button>
+          <button mat-button type="button" (click)="editingId.set(null)">{{ 'common.cancel' | t }}</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="table-panel">
+    <table mat-table [dataSource]="users()">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.name' | t }}</th>
+        <td mat-cell *matCellDef="let u" class="lead">
+          <div class="strong">{{ u.fullName }}</div>
+          <div class="sub">{{ u.username }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.email' | t }}</th>
+        <td mat-cell *matCellDef="let u" class="wrap-anywhere" [attr.data-label]="'users.email' | t">{{ u.email }}</td>
+      </ng-container>
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.role' | t }}</th>
+        <td mat-cell *matCellDef="let u" [attr.data-label]="'users.role' | t">{{ u.role | label }}</td>
+      </ng-container>
+      <ng-container matColumnDef="access">
+        <th mat-header-cell *matHeaderCellDef>{{ 'users.access' | t }}</th>
+        <td mat-cell *matCellDef="let u" [attr.data-label]="'users.access' | t">
+          <span class="chip" [class.equip-OPERATIONAL]="u.active">{{ (u.active ? 'users.active' : 'users.inactive') | t }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let u" class="row-actions">
+          <button mat-icon-button (click)="startEdit(u)" [attr.aria-label]="'users.edit' | t" [title]="'common.edit' | t">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+</div>

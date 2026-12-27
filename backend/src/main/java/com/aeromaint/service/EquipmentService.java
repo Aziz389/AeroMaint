@@ -68,7 +68,7 @@ public class EquipmentService {
     public EquipmentResponse update(Long id, EquipmentRequest request) {
         Equipment equipment = findEquipment(id);
         apply(equipment, request);
-        auditService.log("EQUIPMENT_UPDATED", "EQUIPMENT", id, equipment.getName() + ": status=" + equipment.getStatus());
+        auditService.log("EQUIPMENT_UPDATED", "EQUIPMENT", id, equipment.getName() + ", " + equipment.getStatus());
         return EquipmentResponse.from(equipment);
     }
 
@@ -77,7 +77,7 @@ public class EquipmentService {
     public void delete(Long id) {
         Equipment equipment = findEquipment(id);
         if (ticketRepository.existsByEquipmentId(id) || planRepository.existsByEquipmentId(id)) {
-            throw new BusinessRuleException("Equipment has tickets or maintenance plans; set it OUT_OF_SERVICE instead");
+            throw new BusinessRuleException("equipment.hasHistory");
         }
         equipmentRepository.delete(equipment);
         auditService.log("EQUIPMENT_DELETED", "EQUIPMENT", id, equipment.getName());
@@ -93,6 +93,6 @@ public class EquipmentService {
 
     Equipment findEquipment(Long id) {
         return equipmentRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Equipment " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("equipment.notFound", id));
     }
 }

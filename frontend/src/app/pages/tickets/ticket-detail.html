@@ -1,5 +1,5 @@
 <div class="page">
-  <a class="back-link" routerLink="/tickets"><mat-icon>arrow_back</mat-icon>Tickets</a>
+  <a class="back-link" routerLink="/tickets"><mat-icon>arrow_back</mat-icon>{{ 'nav.tickets' | t }}</a>
 
   @if (error()) {
     <p class="error-text" role="alert">{{ error() }}</p>
@@ -9,25 +9,25 @@
     <div class="page-header">
       <div>
         <h1>{{ t.title }}</h1>
-        <p>Ticket #{{ t.id }}, {{ t.equipmentName }}</p>
+        <p>{{ 'ticket.ticket' | t }} #{{ t.id }}, {{ t.equipmentName }}</p>
       </div>
       <div class="actions">
         @if (isSupervisor() && t.status === 'OPEN') {
-          <button mat-button (click)="delete()">Delete</button>
+          <button mat-button (click)="delete()">{{ 'common.delete' | t }}</button>
         }
         @if (isSupervisor() && t.status !== 'CLOSED') {
-          <a mat-stroked-button [routerLink]="['/tickets', t.id, 'edit']">Edit</a>
+          <a mat-stroked-button [routerLink]="['/tickets', t.id, 'edit']">{{ 'common.edit' | t }}</a>
         }
         @if (nextStep(); as step) {
           <button mat-flat-button class="sign-button" (click)="advance()">
             <mat-icon>{{ step.icon }}</mat-icon>
-            {{ step.label }}
+            {{ step.label | t }}
           </button>
         }
       </div>
     </div>
 
-    <ol class="panel steps" aria-label="Progress">
+    <ol class="panel steps" [attr.aria-label]="'ticket.progress' | t">
       @for (s of statuses; track s; let i = $index) {
         <li [class.done]="i < currentStep()" [class.current]="i === currentStep()"
             [attr.aria-current]="i === currentStep() ? 'step' : null">
@@ -43,27 +43,27 @@
 
     <div class="layout">
       <div>
-        <h2>What is wrong</h2>
-        <p class="description">{{ t.description || 'No description was given.' }}</p>
+        <h2>{{ 'ticket.what' | t }}</h2>
+        <p class="description">{{ t.description || ('ticket.noDescription' | t) }}</p>
 
-        <h2>Comments</h2>
+        <h2>{{ 'ticket.comments' | t }}</h2>
         <ul class="comments">
           @for (c of comments(); track c.id) {
             <li>
-              <div><strong>{{ c.author.fullName }}</strong> <span class="muted">{{ c.createdAt | date: 'd MMM, HH:mm' }}</span></div>
+              <div><strong>{{ c.author.fullName }}</strong> <span class="muted">{{ c.createdAt | day: 'd MMM, HH:mm' }}</span></div>
               <p>{{ c.content }}</p>
             </li>
           } @empty {
-            <li class="muted">No comments yet.</li>
+            <li class="muted">{{ 'ticket.noComments' | t }}</li>
           }
         </ul>
 
         @if (canComment()) {
           <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
-            <mat-label>Add a comment</mat-label>
+            <mat-label>{{ 'ticket.addComment' | t }}</mat-label>
             <textarea matInput rows="3" [formControl]="commentControl"></textarea>
           </mat-form-field>
-          <button mat-stroked-button class="post" (click)="addComment()" [disabled]="commentControl.invalid">Post comment</button>
+          <button mat-stroked-button class="post" (click)="addComment()" [disabled]="commentControl.invalid">{{ 'ticket.post' | t }}</button>
         }
       </div>
 
@@ -71,7 +71,7 @@
         @if (canAssign()) {
           <div class="assign">
             <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
-              <mat-label>Technician</mat-label>
+              <mat-label>{{ 'ticket.technician' | t }}</mat-label>
               <mat-select [formControl]="assigneeControl">
                 @for (tech of technicians(); track tech.id) {
                   <mat-option [value]="tech.id">{{ tech.fullName }}</mat-option>
@@ -80,36 +80,36 @@
             </mat-form-field>
             <button mat-flat-button class="full-width" [class.sign-button]="!t.assignee" (click)="assign()"
                     [disabled]="assigneeControl.invalid || assigneeControl.value === t.assignee?.id">
-              {{ t.assignee ? 'Change technician' : 'Assign technician' }}
+              {{ (t.assignee ? 'ticket.reassign' : 'ticket.assign') | t }}
             </button>
           </div>
         }
 
         <dl class="facts">
           <div>
-            <dt>Priority</dt>
+            <dt>{{ 'ticket.priority' | t }}</dt>
             <dd><span class="priority priority-{{ t.priority }}">{{ t.priority | label }}</span></dd>
           </div>
           <div>
-            <dt>Zone</dt>
+            <dt>{{ 'ticket.zone' | t }}</dt>
             <dd>{{ t.zoneName }}</dd>
           </div>
           <div>
-            <dt>Technician</dt>
-            <dd>{{ t.assignee?.fullName ?? 'Not assigned' }}</dd>
+            <dt>{{ 'ticket.technician' | t }}</dt>
+            <dd>{{ t.assignee?.fullName ?? ('common.notAssigned' | t) }}</dd>
           </div>
           <div>
-            <dt>Reported by</dt>
-            <dd>{{ t.reporter?.fullName ?? 'Maintenance scheduler' }}</dd>
+            <dt>{{ 'ticket.reportedBy' | t }}</dt>
+            <dd>{{ t.reporter?.fullName ?? ('common.scheduler' | t) }}</dd>
           </div>
           <div>
-            <dt>Reported</dt>
-            <dd>{{ t.createdAt | date: 'd MMM yyyy, HH:mm' }}</dd>
+            <dt>{{ 'ticket.reported' | t }}</dt>
+            <dd>{{ t.createdAt | day: 'd MMM yyyy, HH:mm' }}</dd>
           </div>
           @if (t.resolvedAt) {
             <div>
-              <dt>Resolved</dt>
-              <dd>{{ t.resolvedAt | date: 'd MMM yyyy, HH:mm' }}</dd>
+              <dt>{{ 'ticket.resolved' | t }}</dt>
+              <dd>{{ t.resolvedAt | day: 'd MMM yyyy, HH:mm' }}</dd>
             </div>
           }
         </dl>

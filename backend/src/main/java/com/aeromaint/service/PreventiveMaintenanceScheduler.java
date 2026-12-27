@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -25,6 +26,7 @@ import java.util.List;
 public class PreventiveMaintenanceScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(PreventiveMaintenanceScheduler.class);
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final MaintenancePlanRepository planRepository;
     private final TicketRepository ticketRepository;
@@ -49,8 +51,9 @@ public class PreventiveMaintenanceScheduler {
             Ticket ticket = new Ticket();
             ticket.setEquipment(plan.getEquipment());
             ticket.setReporter(null);
-            ticket.setTitle("Preventive maintenance: " + plan.getEquipment().getName());
-            ticket.setDescription(plan.getDescription() + " (due " + plan.getNextDue() + ")");
+            // Stored text, written once in the airport's working language (French).
+            ticket.setTitle("Maintenance préventive : " + plan.getEquipment().getName());
+            ticket.setDescription(plan.getDescription() + " (prévue le " + plan.getNextDue().format(DAY) + ")");
             ticket.setPriority(TicketPriority.MEDIUM);
             ticket.setStatus(TicketStatus.OPEN);
             ticketRepository.save(ticket);
@@ -63,7 +66,7 @@ public class PreventiveMaintenanceScheduler {
             plan.setNextDue(next);
 
             auditService.log(null, "PREVENTIVE_TICKET_CREATED", "TICKET", ticket.getId(),
-                    "Plan " + plan.getId() + ", next due " + next);
+                    "Plan " + plan.getId() + " → " + next);
         }
 
         if (!duePlans.isEmpty()) {

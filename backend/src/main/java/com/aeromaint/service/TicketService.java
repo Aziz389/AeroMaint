@@ -7,6 +7,8 @@ import com.aeromaint.exception.NotFoundException;
 import com.aeromaint.repository.TicketCommentRepository;
 import com.aeromaint.repository.TicketRepository;
 import com.aeromaint.repository.UserRepository;
+import org.springframework.context.MessageSourceResolvable;
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,7 +82,7 @@ public class TicketService {
     public TicketResponse update(Long id, TicketRequest request) {
         Ticket ticket = findTicket(id);
         if (ticket.getStatus() == TicketStatus.CLOSED) {
-            throw new BusinessRuleException("A closed ticket cannot be edited");
+            throw new BusinessRuleException("ticket.closedEdit");
         }
         ticket.setEquipment(equipmentService.findEquipment(request.equipmentId()));
         ticket.setTitle(request.title());
@@ -95,7 +97,7 @@ public class TicketService {
     public void delete(Long id) {
         Ticket ticket = findTicket(id);
         if (ticket.getStatus() != TicketStatus.OPEN) {
-            throw new BusinessRuleException("Only OPEN tickets can be deleted");
+            throw new BusinessRuleException("ticket.deleteOpenOnly");
         }
         ticketRepository.delete(ticket);
         auditService.log("TICKET_DELETED", "TICKET", id, ticket.getTitle());
@@ -108,16 +110,16 @@ public class TicketService {
     public TicketResponse assign(Long id, Long assigneeId) {
         Ticket ticket = findTicket(id);
         if (ticket.getStatus() != TicketStatus.OPEN && ticket.getStatus() != TicketStatus.ASSIGNED) {
-            throw new BusinessRuleException("Only OPEN or ASSIGNED tickets can be (re)assigned");
+            throw new BusinessRuleException("ticket.assignStatus");
         }
         User technician = userRepository.findById(assigneeId)
-                .orElseThrow(() -> new NotFoundException("User " + assigneeId + " not found"));
+                .orElseThrow(() -> new NotFoundException("user.notFound"));
         if (technician.getRole() != Role.TECHNICIAN || !technician.isActive()) {
-            throw new BusinessRuleException("Tickets can only be assigned to an active technician");
+            throw new BusinessRuleException("ticket.assignTechnician");
         }
         ticket.setAssignee(technician);
         ticket.setStatus(TicketStatus.ASSIGNED);
-        auditService.log("TICKET_ASSIGNED", "TICKET", id, "Assigned to " + technician.getUsername());
+        auditService.log("TICKET_ASSIGNED", "TICKET", id, "→ " + technician.getUsername());
         return TicketResponse.from(ticket);
     }
 
@@ -133,14 +135,13 @@ public class TicketService {
         checkCanAccess(ticket, current);
 
         if (newStatus == TicketStatus.ASSIGNED) {
-            throw new BusinessRuleException("Use the assign endpoint to assign a ticket");
+            throw new BusinessRuleException("ticket.useAssign");
         }
         if (!ticket.getStatus().canTransitionTo(newStatus)) {
-            throw new BusinessRuleException(
-                    "Invalid status transition: " + ticket.getStatus() + " -> " + newStatus);
+            throw new BusinessRuleException("ticket.transition", statusText(ticket.getStatus()), statusText(newStatus));
         }
         if (newStatus == TicketStatus.CLOSED && current.getRole() == Role.TECHNICIAN) {
-            throw new AccessDeniedException("Only a supervisor can close a ticket");
+            throw new AccessDeniedException("ticket.closeSupervisor");
         }
 
         TicketStatus oldStatus = ticket.getStatus();
@@ -148,7 +149,7 @@ public class TicketService {
         if (newStatus == TicketStatus.RESOLVED) {
             ticket.setResolvedAt(LocalDateTime.now());
         }
-        auditService.log(current, "TICKET_STATUS_CHANGED", "TICKET", id, oldStatus + " -> " + newStatus);
+        auditService.log(current, "TICKET_STATUS_CHANGED", "TICKET", id, oldStatus + " → " + newStatus);
         return TicketResponse.from(ticket);
     }
 
@@ -167,7 +168,7 @@ public class TicketService {
         User current = currentUser(username);
         checkCanAccess(ticket, current);
         if (ticket.getStatus() == TicketStatus.CLOSED) {
-            throw new BusinessRuleException("Cannot comment on a closed ticket");
+            throw new BusinessRuleException("ticket.closedComment");
         }
         TicketComment comment = new TicketComment();
         comment.setTicket(ticket);
@@ -182,17 +183,22 @@ public class TicketService {
     private void checkCanAccess(Ticket ticket, User user) {
         if (user.getRole() == Role.TECHNICIAN
                 && (ticket.getAssignee() == null || !ticket.getAssignee().getId().equals(user.getId()))) {
-            throw new AccessDeniedException("This ticket is not assigned to you");
+            throw new AccessDeniedException("ticket.notYours");
         }
+    }
+
+    /** A status inside an error message is itself translated (status.OPEN = "Open" / "Ouvert"). */
+    private MessageSourceResolvable statusText(TicketStatus status) {
+        return new DefaultMessageSourceResolvable("status." + status);
     }
 
     private Ticket findTicket(Long id) {
         return ticketRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Ticket " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException("ticket.notFound", id));
     }
 
     private User currentUser(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("user.notFound"));
     }
 }

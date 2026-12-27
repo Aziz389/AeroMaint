@@ -6,13 +6,15 @@ import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { TranslatePipe } from '../../core/display.pipes';
+import { LanguageSwitch } from '../../layout/language-switch';
 
 /** Positions of the "broken" lights on the right edge of the runway drawing. */
 const LIGHTS_OUT = [6, 7, 9];
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, TranslatePipe, LanguageSwitch],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,7 +5,7 @@ import { MatTableModule } from '@angular/material/table';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { LabelPipe } from '../../core/display.pipes';
+import { DayPipe, LabelPipe, TranslatePipe } from '../../core/display.pipes';
 import { EquipmentService } from '../../core/equipment.service';
 import { Equipment } from '../../core/models';
 
@@ -16,7 +15,7 @@ import { Equipment } from '../../core/models';
  */
 @Component({
   selector: 'app-equipment-list',
-  imports: [DatePipe, RouterLink, MatTableModule, MatButtonModule, MatIconModule, LabelPipe],
+  imports: [RouterLink, MatTableModule, MatButtonModule, MatIconModule, LabelPipe, DayPipe, TranslatePipe],
   templateUrl: './equipment-list.html',
 })
 export class EquipmentList {

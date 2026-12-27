@@ -8,7 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
-import { LabelPipe } from '../../core/display.pipes';
+import { LabelPipe, TranslatePipe } from '../../core/display.pipes';
+import { translate } from '../../core/i18n';
 import { todayIso } from '../../core/dates';
 import { EquipmentService } from '../../core/equipment.service';
 import { EQUIPMENT_STATUSES, EquipmentRequest, EquipmentStatus, Zone } from '../../core/models';
@@ -19,7 +20,7 @@ import { ZoneService } from '../../core/zone.service';
   selector: 'app-equipment-form',
   imports: [
     ReactiveFormsModule, RouterLink,
-    LabelPipe, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
+    LabelPipe, TranslatePipe, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
   ],
   templateUrl: './equipment-form.html',
 })
@@ -79,7 +80,7 @@ export class EquipmentForm implements OnInit {
     const call = id ? this.equipmentService.update(Number(id), request) : this.equipmentService.create(request);
     call.subscribe({
       next: () => {
-        this.snackBar.open(id ? 'Equipment updated' : 'Equipment added', 'OK', { duration: 4000 });
+        this.snackBar.open(translate(id ? 'equipment.updated' : 'equipment.added'), 'OK', { duration: 4000 });
         this.router.navigate(['/equipment']);
       },
       error: (err) => {
@@ -91,10 +92,10 @@ export class EquipmentForm implements OnInit {
 
   delete(): void {
     const id = this.id();
-    if (!id || !confirm('Delete this equipment?')) return;
+    if (!id || !confirm(translate('equipment.confirmDelete'))) return;
     this.equipmentService.delete(Number(id)).subscribe({
       next: () => {
-        this.snackBar.open('Equipment deleted', 'OK', { duration: 4000 });
+        this.snackBar.open(translate('equipment.deleted'), 'OK', { duration: 4000 });
         this.router.navigate(['/equipment']);
       },
       // e.g. 409 "Equipment has tickets or maintenance plans; set it OUT_OF_SERVICE instead"

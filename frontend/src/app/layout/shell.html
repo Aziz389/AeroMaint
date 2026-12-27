@@ -4,18 +4,22 @@
       <img src="favicon.svg" alt="" width="34" height="34" />
       <span>
         <span class="brand-name">AeroMaint</span>
-        <span class="brand-place">Sfax-Thyna airport</span>
+        <span class="brand-place">{{ 'app.place' | t }}</span>
       </span>
     </a>
 
-    <nav aria-label="Main">
+    <nav [attr.aria-label]="'nav.main' | t">
       @for (item of navItems(); track item.label) {
-        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <!-- isActiveChange: on a phone the bar scrolls sideways, so bring the current page's button into view -->
+        <a #link [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+           (isActiveChange)="$event && link.scrollIntoView({ inline: 'center', block: 'nearest' })">
           <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-          <span>{{ item.label }}</span>
+          <span>{{ item.label | t }}</span>
         </a>
       }
     </nav>
+
+    <app-language-switch class="language" />
 
     @if (auth.currentUser(); as user) {
       <div class="user">
@@ -23,7 +27,7 @@
           <div class="user-name">{{ user.fullName }}</div>
           <div class="user-role">{{ user.role | label }}</div>
         </div>
-        <button type="button" (click)="auth.logout()" aria-label="Log out" title="Log out">
+        <button type="button" (click)="auth.logout()" [attr.aria-label]="'nav.logout' | t" [title]="'nav.logout' | t">
           <mat-icon>logout</mat-icon>
         </button>
       </div>

@@ -1,13 +1,13 @@
 <div class="page">
   <div class="page-header">
     <div>
-      <h1>Equipment</h1>
-      <p>{{ equipment().length }} items in the register</p>
+      <h1>{{ 'nav.equipment' | t }}</h1>
+      <p>{{ 'equipment.count' | t: { n: equipment().length } }}</p>
     </div>
     @if (isAdmin()) {
       <a mat-flat-button class="sign-button" routerLink="/equipment/new">
         <mat-icon>add</mat-icon>
-        Add equipment
+        {{ 'equipment.add' | t }}
       </a>
     }
   </div>
@@ -19,35 +19,35 @@
   <div class="table-panel" [attr.aria-busy]="loading()">
     <table mat-table [dataSource]="equipment()">
       <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'equipment.name' | t }}</th>
         <td mat-cell *matCellDef="let e" class="lead"><span class="strong">{{ e.name }}</span></td>
       </ng-container>
 
       <ng-container matColumnDef="type">
-        <th mat-header-cell *matHeaderCellDef>Type</th>
-        <td mat-cell *matCellDef="let e" data-label="Type">{{ e.type | label }}</td>
+        <th mat-header-cell *matHeaderCellDef>{{ 'equipment.type' | t }}</th>
+        <td mat-cell *matCellDef="let e" [attr.data-label]="'equipment.type' | t">{{ e.type | label }}</td>
       </ng-container>
 
       <ng-container matColumnDef="zone">
-        <th mat-header-cell *matHeaderCellDef>Zone</th>
-        <td mat-cell *matCellDef="let e" data-label="Zone">{{ e.zoneName }}</td>
+        <th mat-header-cell *matHeaderCellDef>{{ 'ticket.zone' | t }}</th>
+        <td mat-cell *matCellDef="let e" [attr.data-label]="'ticket.zone' | t">{{ e.zoneName }}</td>
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>Status</th>
-        <td mat-cell *matCellDef="let e" data-label="Status"><span class="chip equip-{{ e.status }}">{{ e.status | label }}</span></td>
+        <th mat-header-cell *matHeaderCellDef>{{ 'ticket.status' | t }}</th>
+        <td mat-cell *matCellDef="let e" [attr.data-label]="'ticket.status' | t"><span class="chip equip-{{ e.status }}">{{ e.status | label }}</span></td>
       </ng-container>
 
       <ng-container matColumnDef="installedAt">
-        <th mat-header-cell *matHeaderCellDef>Installed</th>
-        <td mat-cell *matCellDef="let e" data-label="Installed">{{ e.installedAt | date: 'MMM yyyy' }}</td>
+        <th mat-header-cell *matHeaderCellDef>{{ 'equipment.installed' | t }}</th>
+        <td mat-cell *matCellDef="let e" class="nowrap" [attr.data-label]="'equipment.installed' | t">{{ e.installedAt | day: 'MMM yyyy' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="edit">
         <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let e">
+        <td mat-cell *matCellDef="let e" class="row-actions">
           <a mat-icon-button [routerLink]="['/equipment', e.id, 'edit']" (click)="$event.stopPropagation()"
-             aria-label="Edit equipment" title="Edit">
+             [attr.aria-label]="'equipment.edit' | t" [title]="'common.edit' | t">
             <mat-icon>edit</mat-icon>
           </a>
         </td>

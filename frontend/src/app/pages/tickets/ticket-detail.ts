@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,16 +10,18 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { LabelPipe } from '../../core/display.pipes';
+import { DayPipe, LabelPipe, TranslatePipe } from '../../core/display.pipes';
+import { translate, translateCode } from '../../core/i18n';
 import { Ticket, TICKET_STATUSES, TicketComment, TicketStatus, User } from '../../core/models';
 import { TicketService } from '../../core/ticket.service';
+import { TextKey } from '../../core/texts';
 import { UserService } from '../../core/user.service';
 
 /** The next step of the status flow, and the label of the button that moves the ticket to it. */
-const NEXT_STEP: Partial<Record<TicketStatus, { status: TicketStatus; label: string; icon: string }>> = {
-  ASSIGNED: { status: 'IN_PROGRESS', label: 'Start work', icon: 'play_arrow' },
-  IN_PROGRESS: { status: 'RESOLVED', label: 'Mark resolved', icon: 'check' },
-  RESOLVED: { status: 'CLOSED', label: 'Close ticket', icon: 'task_alt' },
+const NEXT_STEP: Partial<Record<TicketStatus, { status: TicketStatus; label: TextKey; icon: string }>> = {
+  ASSIGNED: { status: 'IN_PROGRESS', label: 'ticket.start', icon: 'play_arrow' },
+  IN_PROGRESS: { status: 'RESOLVED', label: 'ticket.resolve', icon: 'check' },
+  RESOLVED: { status: 'CLOSED', label: 'ticket.close', icon: 'task_alt' },
 };
 
 /**
@@ -31,8 +32,8 @@ const NEXT_STEP: Partial<Record<TicketStatus, { status: TicketStatus; label: str
 @Component({
   selector: 'app-ticket-detail',
   imports: [
-    DatePipe, RouterLink, ReactiveFormsModule,
-    LabelPipe, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
+    RouterLink, ReactiveFormsModule,
+    LabelPipe, DayPipe, TranslatePipe, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
   ],
   templateUrl: './ticket-detail.html',
   styleUrl: './ticket-detail.scss',
@@ -106,14 +107,14 @@ export class TicketDetail implements OnInit {
     const step = this.nextStep();
     const ticket = this.ticket();
     if (!step || !ticket) return;
-    this.run(this.ticketService.changeStatus(ticket.id, step.status), `Done: ${step.label.toLowerCase()}`);
+    this.run(this.ticketService.changeStatus(ticket.id, step.status), translate('ticket.nowStatus', { status: translateCode(step.status) }));
   }
 
   assign(): void {
     const ticket = this.ticket();
     const assigneeId = this.assigneeControl.value;
     if (!ticket || assigneeId === null) return;
-    this.run(this.ticketService.assign(ticket.id, assigneeId), 'Ticket assigned');
+    this.run(this.ticketService.assign(ticket.id, assigneeId), translate('ticket.assigned'));
   }
 
   addComment(): void {
@@ -130,10 +131,10 @@ export class TicketDetail implements OnInit {
 
   delete(): void {
     const ticket = this.ticket();
-    if (!ticket || !confirm(`Delete ticket #${ticket.id}?`)) return;
+    if (!ticket || !confirm(translate('ticket.confirmDelete', { id: ticket.id }))) return;
     this.ticketService.delete(ticket.id).subscribe({
       next: () => {
-        this.notify('Ticket deleted');
+        this.notify(translate('ticket.deleted'));
         this.router.navigate(['/tickets']);
       },
       error: (err) => this.notify(errorMessage(err)),

@@ -5,6 +5,7 @@ export type TicketStatus = 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'RESOLVED' | 'C
 export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type EquipmentStatus = 'OPERATIONAL' | 'UNDER_MAINTENANCE' | 'OUT_OF_SERVICE';
 
+export const ROLES: Role[] = ['TECHNICIAN', 'SUPERVISOR', 'ADMIN'];
 export const TICKET_STATUSES: TicketStatus[] = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 export const TICKET_PRIORITIES: TicketPriority[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 export const EQUIPMENT_STATUSES: EquipmentStatus[] = ['OPERATIONAL', 'UNDER_MAINTENANCE', 'OUT_OF_SERVICE'];
@@ -17,6 +18,23 @@ export interface User {
   role: Role;
   active: boolean;
   createdAt: string;
+}
+
+export interface CreateUserRequest {
+  username: string;
+  fullName: string;
+  email: string;
+  password: string;
+  role: Role;
+}
+
+export interface UpdateUserRequest {
+  fullName: string;
+  email: string;
+  role: Role;
+  active: boolean;
+  /** null keeps the current password. */
+  password: string | null;
 }
 
 export interface UserSummary {
@@ -33,6 +51,11 @@ export interface LoginResponse {
 
 export interface Zone {
   id: number;
+  name: string;
+  description: string | null;
+}
+
+export interface ZoneRequest {
   name: string;
   description: string | null;
 }

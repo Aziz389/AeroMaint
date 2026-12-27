@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,14 +5,14 @@ import { MatTableModule } from '@angular/material/table';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { LabelPipe } from '../../core/display.pipes';
+import { DayPipe, LabelPipe, TranslatePipe } from '../../core/display.pipes';
 import { EquipmentService } from '../../core/equipment.service';
 import { EquipmentHistory, Ticket } from '../../core/models';
 
 /** One piece of equipment with its full fault and maintenance history. SUPERVISOR and ADMIN. */
 @Component({
   selector: 'app-equipment-detail',
-  imports: [DatePipe, RouterLink, MatTableModule, MatButtonModule, MatIconModule, LabelPipe],
+  imports: [RouterLink, MatTableModule, MatButtonModule, MatIconModule, LabelPipe, DayPipe, TranslatePipe],
   templateUrl: './equipment-detail.html',
 })
 export class EquipmentDetail implements OnInit {
