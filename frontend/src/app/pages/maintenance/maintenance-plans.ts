@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -24,7 +23,7 @@ import { Equipment, MaintenancePlan, MaintenancePlanRequest } from '../../core/m
   selector: 'app-maintenance-plans',
   imports: [
     DatePipe, ReactiveFormsModule,
-    MatTableModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
+    MatTableModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
   ],
   templateUrl: './maintenance-plans.html',
 })
@@ -41,7 +40,7 @@ export class MaintenancePlans {
 
   readonly canManage = computed(() => this.auth.hasRole('SUPERVISOR'));
   readonly columns = computed(() => {
-    const cols = ['equipment', 'description', 'interval', 'nextDue'];
+    const cols = ['equipment', 'interval', 'nextDue'];
     return this.canManage() ? [...cols, 'actions'] : cols;
   });
   readonly today = todayIso();

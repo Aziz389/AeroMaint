@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -9,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
+import { LabelPipe } from '../../core/display.pipes';
 import { todayIso } from '../../core/dates';
 import { EquipmentService } from '../../core/equipment.service';
 import { EQUIPMENT_STATUSES, EquipmentRequest, EquipmentStatus, Zone } from '../../core/models';
@@ -19,7 +19,7 @@ import { ZoneService } from '../../core/zone.service';
   selector: 'app-equipment-form',
   imports: [
     ReactiveFormsModule, RouterLink,
-    MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
+    LabelPipe, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule,
   ],
   templateUrl: './equipment-form.html',
 })

@@ -5,12 +5,12 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { LabelPipe } from '../../core/display.pipes';
 import { EquipmentService } from '../../core/equipment.service';
 import {
   Equipment,
@@ -34,7 +34,7 @@ import { UserService } from '../../core/user.service';
   selector: 'app-ticket-list',
   imports: [
     DatePipe, RouterLink, ReactiveFormsModule,
-    MatTableModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule, MatProgressBarModule,
+    MatTableModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule, LabelPipe,
   ],
   templateUrl: './ticket-list.html',
 })
@@ -45,13 +45,14 @@ export class TicketList {
 
   readonly statuses = TICKET_STATUSES;
   readonly priorities = TICKET_PRIORITIES;
-  readonly columns = ['id', 'title', 'equipment', 'priority', 'status', 'assignee', 'createdAt'];
+  readonly columns = ['title', 'priority', 'status', 'assignee', 'createdAt'];
 
   readonly tickets = signal<Ticket[]>([]);
   readonly equipment = signal<Equipment[]>([]);
   readonly technicians = signal<User[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly hasFilters = signal(false);
 
   readonly filters = inject(FormBuilder).group({
     status: [null as TicketStatus | null],
@@ -61,6 +62,12 @@ export class TicketList {
   });
 
   constructor() {
+    // The dashboard links here with a status already chosen: /tickets?status=OPEN
+    const status = inject(ActivatedRoute).snapshot.queryParamMap.get('status') as TicketStatus | null;
+    if (status && TICKET_STATUSES.includes(status)) {
+      this.filters.patchValue({ status });
+    }
+
     // Drop-down options
     inject(EquipmentService).list().subscribe((list) => this.equipment.set(list));
     if (this.auth.hasRole('SUPERVISOR', 'ADMIN')) {
@@ -75,6 +82,7 @@ export class TicketList {
   load(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.hasFilters.set(Object.values(this.filters.getRawValue()).some((value) => value !== null));
     this.ticketService.list(this.filters.getRawValue() as TicketFilters).subscribe({
       next: (list) => {
         this.tickets.set(list);

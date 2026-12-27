@@ -415,7 +415,7 @@ AeroMaint/
 ├── frontend/                    Angular app
 │   ├── src/app/
 │   │   ├── core/                models, services, auth interceptor and guards
-│   │   ├── layout/              toolbar and navigation
+│   │   ├── layout/              sidebar / phone navigation
 │   │   └── pages/               login, dashboard, tickets, equipment, maintenance, audit
 │   ├── nginx.conf
 │   └── Dockerfile
@@ -442,7 +442,7 @@ http://localhost:8088 and Grafana on http://localhost:3000 in a second tab.
 > and paper. AeroMaint puts the whole cycle in one tool."
 
 **2. Supervisor view (1 min 30)**: log in as `sup.ben`
-- **Dashboard**: open tickets, average resolution time, the most failure-prone equipment (sorting
+- **Dashboard**: critical faults first, the most urgent tickets, upcoming maintenance, the most failure-prone equipment (sorting
   conveyor HBS-1 with 3 faults), and the workload of each technician.
 - **Tickets**: filter on *CRITICAL*. Open *"Three runway 15/33 edge lights out"* and assign it to
   **Nour Jebali**. Point out that it moved to *ASSIGNED*.
@@ -450,7 +450,7 @@ http://localhost:8088 and Grafana on http://localhost:3000 in a second tab.
   by itself." Show the *Preventive maintenance: …* tickets the scheduler created.
 
 **3. Technician view (1 min)**: log out, log in as `tech.nour`
-- Only her tickets are visible, and there is no dashboard or *New ticket* button.
+- Only her tickets are visible, and there is no dashboard or *Report a fault* button.
 - Open the runway ticket → **Start work** → add a comment → **Mark resolved**.
 - "She cannot close it herself: a supervisor checks the work first."
 
@@ -464,7 +464,7 @@ http://localhost:8088 and Grafana on http://localhost:3000 in a second tab.
 
 **6. Operations (1 min)**
 - **Grafana**: requests per second, error rate, p95 latency, memory, and the *HighErrorRate* alert.
-- "The whole stack starts with one `docker compose up`; every push to GitHub builds and tests the code,
+- "The whole stack starts with one `docker compose up`; every push to GitHub builds the code,
   publishes Docker images, and can deploy them to a server."
 
 **Closing line**

@@ -1,38 +1,63 @@
-<div class="login-wrapper">
-  <mat-card class="login-card" appearance="outlined">
-    @if (loading()) {
-      <mat-progress-bar mode="indeterminate" />
-    }
-    <mat-card-header>
-      <mat-icon mat-card-avatar class="logo">flight_takeoff</mat-icon>
-      <mat-card-title>AeroMaint</mat-card-title>
-      <mat-card-subtitle>Sfax-Thyna International Airport · Maintenance</mat-card-subtitle>
-    </mat-card-header>
-
-    <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Username</mat-label>
-          <input matInput formControlName="username" autocomplete="username" />
-          @if (form.controls.username.hasError('required')) {
-            <mat-error>Username is required</mat-error>
+<div class="login">
+  <section class="scene">
+    <!-- Runway 15/33 seen from above, at its real angle. Three edge lights are out: the kind of fault AeroMaint tracks. -->
+    <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="rotate(-30 300 400)">
+        <rect class="tarmac" x="225" y="-160" width="150" height="1120" />
+        <g class="paint">
+          @for (x of thresholdBars; track x) {
+            <rect [attr.x]="x" y="40" width="8" height="62" />
+            <rect [attr.x]="x" y="698" width="8" height="62" />
           }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Password</mat-label>
-          <input matInput type="password" formControlName="password" autocomplete="current-password" />
-          @if (form.controls.password.hasError('required')) {
-            <mat-error>Password is required</mat-error>
+          @for (y of centreLine; track y) {
+            <rect x="297" [attr.y]="y" width="6" height="38" />
           }
-        </mat-form-field>
-
-        @if (error()) {
-          <p class="error-text">{{ error() }}</p>
+          <text x="300" y="664">33</text>
+          <text x="300" y="664" transform="rotate(180 300 400)">15</text>
+        </g>
+        @for (light of edgeLights; track $index) {
+          <circle [attr.cx]="light.x" [attr.cy]="light.y" r="4.5" [class.out]="light.out" class="light" />
         }
+      </g>
+    </svg>
 
-        <button mat-flat-button type="submit" class="full-width" [disabled]="loading()">Sign in</button>
-      </form>
-    </mat-card-content>
-  </mat-card>
+    <div class="scene-text">
+      <div class="brand">
+        <img src="favicon.svg" alt="" width="40" height="40" />
+        <span>AeroMaint</span>
+      </div>
+      <p>Three lights out on runway 15/33. Report it, assign it, fix it.</p>
+    </div>
+  </section>
+
+  <section class="entry">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <h1>Sign in</h1>
+      <p class="muted">Equipment maintenance, Sfax-Thyna International Airport</p>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Username</mat-label>
+        <input matInput formControlName="username" autocomplete="username" autocapitalize="none" />
+        @if (form.controls.username.hasError('required')) {
+          <mat-error>Enter your username</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" formControlName="password" autocomplete="current-password" />
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Enter your password</mat-error>
+        }
+      </mat-form-field>
+
+      @if (error()) {
+        <p class="error-text" role="alert">{{ error() }}</p>
+      }
+
+      <button mat-flat-button class="sign-button" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </section>
 </div>

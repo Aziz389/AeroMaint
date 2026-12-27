@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -12,7 +11,8 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { Ticket, TicketComment, TicketStatus, User } from '../../core/models';
+import { LabelPipe } from '../../core/display.pipes';
+import { Ticket, TICKET_STATUSES, TicketComment, TicketStatus, User } from '../../core/models';
 import { TicketService } from '../../core/ticket.service';
 import { UserService } from '../../core/user.service';
 
@@ -32,9 +32,10 @@ const NEXT_STEP: Partial<Record<TicketStatus, { status: TicketStatus; label: str
   selector: 'app-ticket-detail',
   imports: [
     DatePipe, RouterLink, ReactiveFormsModule,
-    MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
+    LabelPipe, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
   ],
   templateUrl: './ticket-detail.html',
+  styleUrl: './ticket-detail.scss',
 })
 export class TicketDetail implements OnInit {
   /** Route parameter :id (bound by withComponentInputBinding). */
@@ -53,6 +54,10 @@ export class TicketDetail implements OnInit {
 
   readonly assigneeControl = new FormControl<number | null>(null, Validators.required);
   readonly commentControl = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(2000)] });
+
+  /** Position of the ticket in the workflow, for the progress steps at the top of the page. */
+  readonly statuses = TICKET_STATUSES;
+  readonly currentStep = computed(() => TICKET_STATUSES.indexOf(this.ticket()?.status ?? 'OPEN'));
 
   readonly isSupervisor = computed(() => this.auth.hasRole('SUPERVISOR'));
 
@@ -101,7 +106,7 @@ export class TicketDetail implements OnInit {
     const step = this.nextStep();
     const ticket = this.ticket();
     if (!step || !ticket) return;
-    this.run(this.ticketService.changeStatus(ticket.id, step.status), `Ticket is now ${step.status}`);
+    this.run(this.ticketService.changeStatus(ticket.id, step.status), `Done: ${step.label.toLowerCase()}`);
   }
 
   assign(): void {

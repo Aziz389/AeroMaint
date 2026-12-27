@@ -1,18 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 
+/** Positions of the "broken" lights on the right edge of the runway drawing. */
+const LIGHTS_OUT = [6, 7, 9];
+
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -28,10 +28,18 @@ export class Login {
     password: ['', Validators.required],
   });
 
+  // Coordinates used by the runway drawing in login.html
+  readonly thresholdBars = [236, 250, 264, 278, 314, 328, 342, 356];
+  readonly centreLine = [212, 272, 332, 392, 452, 512, 566];
+  readonly edgeLights = Array.from({ length: 16 }, (_, i) => i).flatMap((i) => [
+    { x: 213, y: -80 + i * 64, out: false },
+    { x: 387, y: -80 + i * 64, out: LIGHTS_OUT.includes(i) },
+  ]);
+
   constructor() {
     // Already logged in (e.g. page refresh): go straight to the app.
     if (this.auth.isLoggedIn()) {
-      this.router.navigate(['/tickets']);
+      this.router.navigate(['/']);
     }
   }
 
@@ -45,7 +53,7 @@ export class Login {
     this.error.set(null);
 
     this.auth.login(username, password).subscribe({
-      next: () => this.router.navigate(['/tickets']),
+      next: () => this.router.navigate(['/']),
       error: (err) => {
         this.error.set(errorMessage(err));
         this.loading.set(false);

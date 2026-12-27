@@ -14,7 +14,8 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'tickets' },
+      // Home = dashboard. roleGuard sends technicians, who have no dashboard, to their tickets.
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
 
       {
         path: 'dashboard',
